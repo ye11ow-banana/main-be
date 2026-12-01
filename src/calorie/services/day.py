@@ -146,6 +146,7 @@ class DayService:
         image_bytes: bytes,
         image_mime: str,
         user_text: str | None,
+        ai_creates_products: bool,
     ) -> IngestResponseDTO:
         image_data = self._calorie_openai_client.image_to_items(
             image_bytes=image_bytes,
@@ -163,7 +164,7 @@ class DayService:
             image_data.unparsed += user_text_data.unparsed
 
         resolved, unknown = await self._resolve_raw_names(image_data.items)
-        if unknown:
+        if unknown and ai_creates_products:
             resolved.extend(await self._process_unknown_products(unknown))
 
         return IngestResponseDTO(

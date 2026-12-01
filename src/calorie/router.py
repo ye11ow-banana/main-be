@@ -37,6 +37,7 @@ from config.dependencies import (
     ProductServiceDep,
     TrendServiceDep,
     UserServiceDep,
+    SettingServiceDep,
 )
 from models import (
     DateRangeDTO,
@@ -214,7 +215,8 @@ async def get_sort_bys(_: ActiveUserDep) -> ResponseDTO[NameCodeDTO]:
 @router.post("/ingest")
 @inject
 async def ingest(
-    _: ActiveUserDep,
+    user: ActiveUserDep,
+    setting_service: SettingServiceDep,
     day_service: DayServiceDep,
     image: UploadFile = File(...),
     description: str | None = Form(None),
@@ -224,10 +226,12 @@ async def ingest(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Upload an image file"
         )
 
+    user_settings = await setting_service.get_all_user_settings(user)
     results = await day_service.process_ingestion_image(
         image_bytes=await image.read(),
         image_mime=image.content_type,
         user_text=description,
+        ai_creates_products=user_settings.calorie_setting.ai_creates_products,
     )
     return ResponseDTO[IngestResponseDTO](data=results)
 
