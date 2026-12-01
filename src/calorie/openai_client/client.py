@@ -25,15 +25,20 @@ class CalorieOpenAIClient:
         data_url = f"data:{mime};base64,{b64}"
 
         prompt = """
-        You are extracting a handwritten food table.
+        You are extracting a handwritten food board with one or more sections.
 
         Task:
-        1) Identify ONLY the product column headers (top row of the table). Headers are Ukrainian product names.
-        2) Identify two user rows:
+        1) Locate ALL sections on the board before extracting values, including sections below the first row.
+           A section is a group of Ukrainian product column headers with its own person rows underneath.
+           Sections can move or change size. Use spatial relationships, not fixed coordinates, marker colors, or visible grid lines.
+        2) Within EACH section, identify its own person rows:
            - Row labeled 'М' = ye11ow_banana
            - Row labeled 'А' = kaminchyk
-        3) For each header, read values ONLY from the cell in ye11ow_banana row and kaminchyk row under that header.
-        4) ye11ow_banana row or kaminchyk row can be empty under each header. If both of them are empty in a header, skip that header.
+        3) For each product header in that section, read ONLY values under that header in the local labeled person rows.
+           Do NOT carry product headers, person assignments, or values across section boundaries.
+        4) Treat clearly empty cells as absent entries. Never fill them from neighboring cells or other sections.
+           If both person cells under a product header are empty, skip that product.
+           If all person cells in a section are empty, output no items for that section.
 
         Rules:
         - A cell can contain:
@@ -41,9 +46,30 @@ class CalorieOpenAIClient:
           - A sum of integers in grams written as math (e.g., "40+59" or "40+60+50")
         - If the cell contains math, keep it exactly as written (do NOT calculate it).
         - Output ONLY items that are clearly in grams (integers or integer sums).
-        - If a value is unclear, skip it and add it to warnings.
-        - Do NOT read totals or notes outside the grid.
+        - If a product name, value, person association, or section boundary is unclear, skip the affected entry and describe the ambiguity in warnings. Do NOT guess.
+        - Output each clearly populated cell separately. Do NOT merge or aggregate entries across sections, even if product names repeat.
+        - Do NOT read totals or unrelated notes outside the section cells.
         - Return JSON strictly by schema.
+
+        Illustrative example ONLY (do NOT copy these values into the result):
+        Upper section:
+          Headers: Молоко | Рис
+          М:       100    | empty
+          А:       empty  | 80
+        A separate section below it:
+          Headers: Банани
+          М:       122+304
+          А:       empty
+        Expected output includes populated cells from BOTH sections:
+        {
+          "items": [
+            {"user": "ye11ow_banana", "raw_name": "Молоко", "weight": "100"},
+            {"user": "kaminchyk", "raw_name": "Рис", "weight": "80"},
+            {"user": "ye11ow_banana", "raw_name": "Банани", "weight": "122+304"}
+          ],
+          "warnings": [],
+          "unparsed": []
+        }
         """
 
         # noinspection PyTypeChecker
