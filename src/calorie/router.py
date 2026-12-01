@@ -35,9 +35,9 @@ from config.dependencies import (
     ActiveUserDep,
     DayServiceDep,
     ProductServiceDep,
+    SettingServiceDep,
     TrendServiceDep,
     UserServiceDep,
-    SettingServiceDep,
 )
 from models import (
     DateRangeDTO,

@@ -1,8 +1,8 @@
-from unittest.mock import patch, AsyncMock
+from unittest.mock import AsyncMock, patch
 
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 
-from calorie.models import OpenAIProductListResponseDTO, OpenAIProductDTO
+from calorie.models import OpenAIProductDTO, OpenAIProductListResponseDTO
 from calorie.openai_client.client import CalorieOpenAIClient
 from calorie.orm import Product
 from calorie.services.day import DayService
@@ -52,6 +52,4 @@ class TestIngest:
         process_unknown_products.assert_not_awaited()
 
         async with db() as session:
-            assert await session.scalar(
-                select(func.count()).select_from(Product)
-            ) == 0
+            assert await session.scalar(select(func.count()).select_from(Product)) == 0
