@@ -35,11 +35,11 @@ if settings.production:
         dsn=settings.sentry_dsn,
         integrations=[
             LoggingIntegration(
+                breadcrumb_level=logging.INFO,
                 level=logging.INFO,
                 event_level=logging.ERROR,
             )
         ],
-        enable_logs=True,
     )
 
 container = Container()
