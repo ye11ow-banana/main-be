@@ -25,6 +25,9 @@ class Team(Base):
     updated_at: Mapped[updated_at]
 
     app_id: Mapped[UUID] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"))
+    creator_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
 
     app: Mapped["App"] = relationship("App", back_populates="teams")
     members: Mapped[list["Member"]] = relationship(
