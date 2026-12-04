@@ -17,6 +17,7 @@ from clients.s3 import S3Client
 from config import settings
 from notification.services.email import EmailNotificationService
 from setting.services import SettingService
+from team.services import TeamService
 from unitofwork import UnitOfWork
 
 
@@ -59,5 +60,6 @@ class Container(containers.DeclarativeContainer):
     )
     product_service = providers.Factory(ProductService, uow=uow)
     setting_service = providers.Factory(SettingService, uow=uow)
+    team_service = providers.Factory(TeamService, uow=uow)
 
     avatar_uploader = providers.Factory(AvatarUploader, uow=uow, s3_client=s3_client)

@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 import db_modules  # noqa: F401
+from app.orm import App
 from auth.models import UserInfoDTO
 from auth.orm import User
 from config.dependencies import get_authenticated_user
@@ -121,3 +122,12 @@ async def calorie_setting(
         session.add(setting)
         await session.commit()
     return setting
+
+
+@pytest_asyncio.fixture
+async def calorie_app(db: async_sessionmaker[AsyncSession]):
+    calorie_app = App(name="calorie_app", description="calorie_app")
+    async with db() as session:
+        session.add(calorie_app)
+        await session.commit()
+    return calorie_app

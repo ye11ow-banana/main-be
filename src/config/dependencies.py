@@ -17,6 +17,7 @@ from calorie.services.trend import TrendService
 from config.containers import Container
 from notification.services.email import EmailNotificationService
 from setting.services import SettingService
+from team.services import TeamService
 
 JWTAuthenticationDep = Annotated[
     JWTAuthenticationService, Depends(Provide[Container.jwt_authentication_service])
@@ -79,3 +80,4 @@ SettingServiceDep = Annotated[
 AvatarUploaderDep = Annotated[
     AvatarUploader, Depends(Provide[Container.avatar_uploader])
 ]
+TeamServiceDep = Annotated[TeamService, Depends(Provide[Container.team_service])]
